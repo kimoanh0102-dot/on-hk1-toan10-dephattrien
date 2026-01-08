@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn Tập Toán 10 - MathMaster</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- MathJax Configuration -->
+    <script>
+    window.MathJax = {
+        tex: {
+            inlineMath: [['$', '$'], ['\\(', '\\)']],
+            displayMath: [['$$', '$$'], ['\\[', '\\]']],
+            processEscapes: true
+        },
+        svg: {
+            fontCache: 'global'
+        }
+    };
+    </script>
+    <!-- MathJax Library -->
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .math-content { font-size: 1.1em; line-height: 1.6; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .question-card { transition: all 0.2s ease-in-out; }
+        .option-label:hover { background-color: #f0f9ff; }
+        .correct-bg { background-color: #dcfce7 !important; border-color: #22c55e !important; }
+        .incorrect-bg { background-color: #fee2e2 !important; border-color: #ef4444 !important; }
+
+        .stats-table {
+            width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.95em;
+        }
+        .stats-table th, .stats-table td {
+            border: 1px solid #cbd5e1; padding: 8px; text-align: center;
+        }
+        .stats-table th { background-color: #f1f5f9; font-weight: 600; }
+        
+        /* Hint Styles */
+        .hint-box {
+            background-color: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            padding: 12px;
+            margin-top: 12px;
+            font-size: 0.95em;
+            color: #78350f;
+            border-radius: 0 4px 4px 0;
+        }
+        .hint-step {
+            display: block;
+            margin-bottom: 4px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen pb-24">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-40">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div>
+                <h1 class="text-xl font-bold text-indigo-600">MathMaster 10</h1>
+                <p class="text-xs text-slate-500">Hệ thống ôn tập Toán 10</p>
+            </div>
+            <div id="user-info-display" class="hidden text-right">
+                <p class="font-semibold text-sm text-slate-800" id="header-name"></p>
+                <p class="text-xs text-slate-500" id="header-class"></p>
+            </div>
+            <div id="timer-badge" class="hidden bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full text-sm font-medium border border-indigo-100">
+                <span id="timer">00:00</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto px-4 py-6 relative" id="app">
+        
+        <!-- 1. WELCOME SCREEN -->
+        <div id="welcome-screen" class="max-w-md mx-auto bg-white rounded-2xl shadow-xl overflow-hidden mt-10">
+            <div class="bg-indigo-600 p-8 text-center">
+                <div class="mx-auto bg-white/20 w-20 h-20 rounded-full flex items-center justify-center mb-4 backdrop-blur-sm">
+                    <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                </div>
+                <h2 class="text-2xl font-bold text-white">Chào mừng bạn!</h2>
+                <p class="text-indigo-100 text-sm mt-2">Nhập thông tin để bắt đầu bài kiểm tra</p>
+            </div>
+            <div class="p-8 space-y-6">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Họ và tên</label>
+                    <input type="text" id="input-name" class="w-full px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition" placeholder="Ví dụ: Nguyễn Văn A">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Lớp</label>
+                    <input type="text" id="input-class" class="w-full px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition" placeholder="Ví dụ: 10A1">
+                </div>
+                <!-- Warning about Google Script URL -->
+                <div id="url-warning" class="text-xs text-amber-600 bg-amber-50 p-2 rounded hidden">
+                    Lưu ý: Bạn chưa nhập Google Script URL trong mã nguồn. Kết quả sẽ không được lưu.
+                </div>
+                
+                <button onclick="startQuizFlow()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl shadow-lg transition transform active:scale-95">
+                    Bắt đầu làm bài
+                </button>
+                <p id="welcome-error" class="text-red-500 text-sm text-center hidden">Vui lòng nhập đầy đủ thông tin!</p>
+            </div>
+        </div>
+
+        <!-- 2. LOADING SCREEN -->
+        <div id="loading-screen" class="text-center py-20 hidden">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto"></div>
+            <p class="mt-4 text-slate-500">Đang khởi tạo đề thi...</p>
+        </div>
+
+        <!-- 3. QUIZ CONTAINER -->
+        <div id="quiz-container" class="space-y-8 hidden">
+            <!-- Questions injected here -->
+        </div>
+    </main>
+
+    <!-- FOOTER / ACTION BAR -->
+    <div id="action-bar" class="hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 p-4 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] z-30">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <div class="text-sm text-slate-500 hidden sm:block">
+                Hoàn thành: <span id="progress-text" class="font-semibold text-slate-900">0/22</span> câu
+            </div>
+            <button onclick="submitQuiz()" id="submit-btn" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-8 rounded-xl shadow-lg transform transition active:scale-95 flex items-center justify-center gap-2">
+                <span id="submit-text">Nộp Bài</span>
+                <svg id="submit-icon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- 4. RESULT MODAL -->
+    <div id="result-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden transform transition-all scale-100 my-8">
+            <div id="result-header" class="p-6 text-center">
+                <div id="result-icon" class="mb-4"></div>
+                <h2 id="result-title" class="text-2xl font-bold mb-1"></h2>
+                <p id="student-name-result" class="text-slate-500 font-medium mb-2"></p>
+                <div class="text-5xl font-black mb-1 tracking-tight" id="result-score"></div>
+                <p class="text-sm opacity-90">Điểm số của bạn</p>
+                <!-- Status text for Google Sheet sync -->
+                <p id="sync-status" class="text-xs text-slate-400 mt-2 italic"></p>
+            </div>
+            <div class="p-6 bg-slate-50 border-t border-slate-100">
+                <div class="space-y-3 mb-6 text-sm">
+                    <div class="flex justify-between p-2 bg-white rounded border border-slate-200">
+                        <span class="text-slate-500">Trắc nghiệm:</span>
+                        <span id="score-p1" class="font-bold text-indigo-600"></span>
+                    </div>
+                    <div class="flex justify-between p-2 bg-white rounded border border-slate-200">
+                        <span class="text-slate-500">Đúng/Sai:</span>
+                        <span id="score-p2" class="font-bold text-indigo-600"></span>
+                    </div>
+                    <div class="flex justify-between p-2 bg-white rounded border border-slate-200">
+                        <span class="text-slate-500">Trả lời ngắn:</span>
+                        <span id="score-p3" class="font-bold text-indigo-600"></span>
+                    </div>
+                </div>
+                <div class="space-y-3">
+                    <button onclick="openHintsModal()" class="w-full py-3 rounded-xl font-bold text-indigo-700 bg-indigo-100 hover:bg-indigo-200 transition-colors flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Xem gợi ý chi tiết
+                    </button>
+                    <button id="modal-action-btn" class="w-full py-3 rounded-xl font-bold text-white shadow-md transition-colors"></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. HINTS MODAL (FULL SCREEN) -->
+    <div id="hints-modal" class="fixed inset-0 bg-white z-[60] hidden flex flex-col">
+        <!-- Hints Header -->
+        <div class="bg-indigo-600 text-white px-4 py-4 flex justify-between items-center shadow-md">
+            <div>
+                <h2 class="text-lg font-bold">Gợi ý chi tiết</h2>
+                <p class="text-xs opacity-80 text-indigo-100">Xem hướng dẫn giải cho đề thi vừa làm</p>
+            </div>
+            <button onclick="closeHintsModal()" class="bg-white/20 hover:bg-white/30 rounded-full p-2 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+        
+        <!-- Hints Content (Scrollable) -->
+        <div class="flex-1 overflow-y-auto p-4 bg-slate-50">
+            <div class="max-w-4xl mx-auto space-y-6" id="hints-content">
+                <!-- Hints injected here -->
+            </div>
+        </div>
+        
+        <!-- Hints Footer -->
+        <div class="bg-white border-t border-slate-200 p-4">
+            <div class="max-w-4xl mx-auto">
+                <button onclick="closeHintsModal()" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-3 rounded-xl transition">
+                    Đóng
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // ==========================================
+        // CẤU HÌNH GOOGLE APPS SCRIPT
+        // ==========================================
+        // BƯỚC QUAN TRỌNG: Dán link Web App của bạn vào giữa hai dấu ngoặc kép bên dưới.
+        // Ví dụ: const GOOGLE_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx.../exec";
+        const GOOGLE_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwrZ_HtLf5xIt5ZIGtOqo2UzdQeXhoVjcqEG6kgJSbjc_ix0ee49NxUv_eMt9stjgt-aQ/exec"; 
+        // ==========================================
+
+        // --- DATA BANK (Updated with Hints) ---
+        const QUESTION_BANK = {
+  "metadata": { "subject": "Toán 10", "totalExams": 3 },
+  "exams": [
+    {
+      "id": "exam_01",
+      "parts": [
+        {
+          "type": "multiple_choice",
+          "questions": [
+            { "id": "e1_p1_q1", "text": "Cho tập hợp $A = \\{x \\in \\mathbb{R} \\mid x^2 - 4 = 0\\}$. Khẳng định nào sau đây đúng?", "options": [{ "id": "A", "text": "$A = \\{2\\}$" }, { "id": "B", "text": "$A = \\{-2; 2\\}$" }, { "id": "C", "text": "$A = \\{-2\\}$" }, { "id": "D", "text": "$A = \\varnothing$" }], "correctAnswer": "B", "hint": "Giải phương trình $x^2 - 4 = 0 \\Leftrightarrow x^2 = 4 \\Leftrightarrow x = \\pm 2$." },
+            { "id": "e1_p1_q2", "text": "Bất phương trình nào sau đây là bất phương trình bậc nhất hai ẩn?", "options": [{ "id": "A", "text": "$2x^2 + y > 0$" }, { "id": "B", "text": "$x + y^2 \\le 1$" }, { "id": "C", "text": "$2x - 3y + 1 \\ge 0$" }, { "id": "D", "text": "$\\frac{1}{x} + y < 2$" }], "correctAnswer": "C", "hint": "BPT bậc nhất hai ẩn có dạng $ax + by + c \\ge 0$ (hoặc $\\le, >, <$). Bậc của $x$ và $y$ đều phải là 1." },
+            { "id": "e1_p1_q3", "text": "Trong các đẳng thức sau, đẳng thức nào đúng với mọi góc $\\alpha \\in [0^\\circ; 180^\\circ]$?", "options": [{ "id": "A", "text": "$\\sin(180^\\circ - \\alpha) = -\\sin \\alpha$" }, { "id": "B", "text": "$\\cos(180^\\circ - \\alpha) = \\cos \\alpha$" }, { "id": "C", "text": "$\\tan(180^\\circ - \\alpha) = \\tan \\alpha$" }, { "id": "D", "text": "$\\cos(180^\\circ - \\alpha) = -\\cos \\alpha$" }], "correctAnswer": "D", "hint": "Góc bù nhau: $\\sin(180^\\circ - \\alpha) = \\sin \\alpha$. Các giá trị lượng giác khác ($\\cos, \\tan, \\cot$) đều đổi dấu." },
+            { "id": "e1_p1_q4", "text": "Cho tam giác $ABC$ có $BC=a, AC=b, AB=c$. Định lý Cosin tại đỉnh $A$ là:", "options": [{ "id": "A", "text": "$a^2 = b^2 + c^2 + 2bc \\cos A$" }, { "id": "B", "text": "$a^2 = b^2 + c^2 - 2bc \\cos A$" }, { "id": "C", "text": "$a^2 = b^2 + c^2 - bc \\cos A$" }, { "id": "D", "text": "$a^2 = b^2 - c^2 - 2bc \\cos A$" }], "correctAnswer": "B", "hint": "Định lý Cosin: Bình phương một cạnh bằng tổng bình phương hai cạnh kia TRỪ đi hai lần tích hai cạnh đó nhân cosin góc xen giữa." },
+            { "id": "e1_p1_q5", "text": "Cho hình bình hành $ABCD$. Vectơ tổng $\\vec{AB} + \\vec{AD}$ bằng:", "options": [{ "id": "A", "text": "$\\vec{AC}$" }, { "id": "B", "text": "$\\vec{BD}$" }, { "id": "C", "text": "$\\vec{CA}$" }, { "id": "D", "text": "$\\vec{DB}$" }], "correctAnswer": "A", "hint": "Quy tắc hình bình hành: Tổng hai vectơ chung gốc tạo bởi hai cạnh của hình bình hành bằng vectơ đường chéo chung gốc đó." },
+            { "id": "e1_p1_q6", "text": "Trong mặt phẳng tọa độ $Oxy$, cho $\\vec{u} = 2\\vec{i} - 5\\vec{j}$. Tọa độ của vectơ $\\vec{u}$ là:", "options": [{ "id": "A", "text": "$(2; 5)$" }, { "id": "B", "text": "$(-2; 5)$" }, { "id": "C", "text": "$(2; -5)$" }, { "id": "D", "text": "$(5; 2)$" }], "correctAnswer": "C", "hint": "Vectơ $\\vec{u} = x\\vec{i} + y\\vec{j}$ có tọa độ là $(x; y)$. Lưu ý dấu của hệ số." },
+            { "id": "e1_p1_q7", "text": "Cho hai điểm $A(1; 2)$ và $B(3; -4)$. Tọa độ trung điểm $I$ của đoạn thẳng $AB$ là:", "options": [{ "id": "A", "text": "$I(2; -1)$" }, { "id": "B", "text": "$I(4; -2)$" }, { "id": "C", "text": "$I(1; -3)$" }, { "id": "D", "text": "$I(2; -2)$" }], "correctAnswer": "A", "hint": "Công thức trung điểm: $x_I = \\frac{x_A + x_B}{2}; y_I = \\frac{y_A + y_B}{2}$." },
+            { "id": "e1_p1_q8", "text": "Tích vô hướng của hai vectơ $\\vec{a}$ và $\\vec{b}$ khác $\\vec{0}$ được tính bởi công thức:", "options": [{ "id": "A", "text": "$\\vec{a} \\cdot \\vec{b} = |\\vec{a}| \\cdot |\\vec{b}| \\cdot \\sin(\\vec{a}, \\vec{b})$" }, { "id": "B", "text": "$\\vec{a} \\cdot \\vec{b} = |\\vec{a}| \\cdot |\\vec{b}| \\cdot \\cos(\\vec{a}, \\vec{b})$" }, { "id": "C", "text": "$\\vec{a} \\cdot \\vec{b} = -|\\vec{a}| \\cdot |\\vec{b}| \\cdot \\cos(\\vec{a}, \\vec{b})$" }, { "id": "D", "text": "$\\vec{a} \\cdot \\vec{b} = |\\vec{a}| + |\\vec{b}|$" }], "correctAnswer": "B", "hint": "Định nghĩa tích vô hướng: Tích độ dài hai vectơ nhân với Cosin của góc hợp bởi hai vectơ đó." },
+            { "id": "e1_p1_q9", "text": "Điều tra về số con của 20 hộ gia đình trong một khu phố, người ta thu được mẫu số liệu. Số 20 ở đây được gọi là gì?", "options": [{ "id": "A", "text": "Kích thước mẫu (Cỡ mẫu)" }, { "id": "B", "text": "Mốt" }, { "id": "C", "text": "Số trung bình" }, { "id": "D", "text": "Tần số" }], "correctAnswer": "A", "hint": "Số lượng các đơn vị điều tra được gọi là kích thước mẫu (hay cỡ mẫu), thường ký hiệu là $N$." },
+            { "id": "e1_p1_q10", "text": "Cho mẫu số liệu: $2, 5, 3, 8, 2, 9, 2$. Mốt của mẫu số liệu này là:", "options": [{ "id": "A", "text": "2" }, { "id": "B", "text": "5" }, { "id": "C", "text": "8" }, { "id": "D", "text": "9" }], "correctAnswer": "A", "hint": "Mốt ($M_o$) là giá trị xuất hiện nhiều lần nhất trong mẫu số liệu." },
+            { "id": "e1_p1_q11", "text": "Tam giác $ABC$ có $AB=4, AC=6, \\widehat{A}=30^\\circ$. Diện tích tam giác $ABC$ là:", "options": [{ "id": "A", "text": "12" }, { "id": "B", "text": "6" }, { "id": "C", "text": "$6\\sqrt{3}$" }, { "id": "D", "text": "$12\\sqrt{3}$" }], "correctAnswer": "B", "hint": "Công thức diện tích: $S = \\frac{1}{2}bc \\sin A = \\frac{1}{2} \\cdot 4 \\cdot 6 \\cdot \\sin 30^\\circ$." },
+            { "id": "e1_p1_q12", "text": "Quy tròn số $\\bar{a} = 2,3546$ đến hàng phần trăm ta được số:", "options": [{ "id": "A", "text": "2,35" }, { "id": "B", "text": "2,36" }, { "id": "C", "text": "2,34" }, { "id": "D", "text": "2,40" }], "correctAnswer": "A", "hint": "Hàng phần trăm là chữ số thứ 2 sau dấu phẩy (số 5). Chữ số ngay sau nó là 4 (< 5), nên ta giữ nguyên." }
+          ]
+        },
+        {
+          "type": "true_false",
+          "questions": [
+            { "id": "e1_p2_q1", "text": "Cho hai tập hợp $A = [-3; 2)$ và $B = (0; 5]$.", "subQuestions": [{ "id": "a", "text": "$A \\cap B = (0; 2)$", "isCorrect": true }, { "id": "b", "text": "$A \\cup B = [-3; 5]$", "isCorrect": true }, { "id": "c", "text": "Tập hợp $A$ chứa 5 số nguyên.", "isCorrect": true }, { "id": "d", "text": "$B \\setminus A = [2; 5]$", "isCorrect": true }], "hint": "a) Giao là phần chung: từ 0 đến 2 (ngoặc tròn do 2 tập hợp).<br>b) Hợp là lấy tất cả: từ min(-3) đến max(5).<br>c) Liệt kê số nguyên thuộc $[-3; 2)$: -3, -2, -1, 0, 1.<br>d) $B \\setminus A$ là thuộc $B$ nhưng không thuộc $A$. Phần chung là $(0;2)$, bỏ đi phần này khỏi $B$ ta còn $[2; 5]$." },
+            { "id": "e1_p2_q2", "text": "Cho tam giác $ABC$ có các cạnh $a=13, b=14, c=15$.", "subQuestions": [{ "id": "a", "text": "Nửa chu vi của tam giác là $p = 21$.", "isCorrect": true }, { "id": "b", "text": "Diện tích tam giác $ABC$ bằng 84.", "isCorrect": true }, { "id": "c", "text": "Bán kính đường tròn nội tiếp tam giác $r = 4$.", "isCorrect": true }, { "id": "d", "text": "$\\cos B = \\frac{3}{5}$", "isCorrect": false }], "hint": "a) $p = (13+14+15)/2$.<br>b) Dùng công thức Heron: $S = \\sqrt{p(p-a)(p-b)(p-c)}$.<br>c) Dùng công thức $S = p \\cdot r \\Rightarrow r = S/p$.<br>d) Dùng định lý Cosin: $\\cos B = \\frac{a^2+c^2-b^2}{2ac}$." },
+            { "id": "e1_p2_q3", "text": "Trong mặt phẳng tọa độ $Oxy$, cho ba điểm $A(1; 1), B(-1; 3), C(2; 0)$.", "subQuestions": [{ "id": "a", "text": "Tọa độ vectơ $\\vec{AB} = (-2; 2)$.", "isCorrect": true }, { "id": "b", "text": "Tích vô hướng $\\vec{AB} \\cdot \\vec{AC} = 0$.", "isCorrect": false }, { "id": "c", "text": "Tam giác $ABC$ vuông tại $A$.", "isCorrect": false }, { "id": "d", "text": "Điểm $D$ sao cho $ABCD$ là hình bình hành có tọa độ là $D(4; -2)$.", "isCorrect": true }], "hint": "a) $\\vec{AB} = (x_B-x_A; y_B-y_A)$.<br>b) Tính $\\vec{AC}$, sau đó tính tích vô hướng $x.x' + y.y'$.<br>c) Nếu tích vô hướng bằng 0 thì vuông góc.<br>d) $ABCD$ là hbh $\\Leftrightarrow \\vec{AB} = \\vec{DC}$ hoặc $\\vec{AD} = \\vec{BC}$." },
+            { "id": "e1_p2_q4", "text": "Điểm thi Toán của 9 học sinh tổ 1 là: $6; 7; 8; 8; 8; 9; 9; 10; 10$.", "subQuestions": [{ "id": "a", "text": "Số trung bình của mẫu số liệu là 8,0.", "isCorrect": false }, { "id": "b", "text": "Trung vị của mẫu số liệu là 8.", "isCorrect": true }, { "id": "c", "text": "Tứ phân vị thứ nhất $Q_1 = 7,5$.", "isCorrect": true }, { "id": "d", "text": "Khoảng tứ phân vị $\\Delta_Q = 2$.", "isCorrect": true }], "hint": "a) Cộng tổng chia 9.<br>b) Sắp xếp (đã sắp), tìm số ở giữa (vị trí số 5).<br>c) $Q_1$ là trung vị của nửa đầu (4 số đầu: 6,7,8,8), lấy trung bình cộng của số thứ 2 và 3.<br>d) $\\Delta_Q = Q_3 - Q_1$." }
+          ]
+        },
+        {
+          "type": "short_answer",
+          "questions": [
+            { "id": "e1_p3_q1", "text": "Cho góc $\\alpha$ thỏa mãn $90^\\circ < \\alpha < 180^\\circ$ và $\\sin \\alpha = \\frac{3}{5}$. Tính giá trị của $\\cos \\alpha$.", "correctAnswer": -0.8, "acceptedFormats": ["-0.8", "-4/5", "-0,8"], "hint": "Sử dụng $\\sin^2 \\alpha + \\cos^2 \\alpha = 1$. Vì $90^\\circ < \\alpha < 180^\\circ$ nên $\\cos \\alpha < 0$." },
+            { "id": "e1_p3_q2", "text": "Một chiếc thuyền cố gắng đi thẳng qua một con sông với tốc độ $3 \\text{ m/s}$ vuông góc với bờ. Dòng nước chảy với tốc độ $4 \\text{ m/s}$. Tính tốc độ thực tế của thuyền (m/s) so với bờ.", "correctAnswer": 5, "acceptedFormats": ["5", "5.0", "5 m/s"], "hint": "Vận tốc thực tế là vectơ tổng. Vì vận tốc thuyền và dòng nước vuông góc nên độ lớn dùng Pytago: $v = \\sqrt{3^2 + 4^2}$." },
+            { "id": "e1_p3_q3", "text": "Trong mặt phẳng $Oxy$, cho $\\vec{a} = (2; x)$ và $\\vec{b} = (-3; 4)$. Tìm giá trị dương của $x$ để $\\vec{a} \\perp \\vec{b}$.", "correctAnswer": 1.5, "acceptedFormats": ["1.5", "1,5", "3/2"], "hint": "Hai vectơ vuông góc khi tích vô hướng bằng 0: $x_1x_2 + y_1y_2 = 0 \\Leftrightarrow 2(-3) + x(4) = 0$." },
+            { "id": "e1_p3_q4", "text": "Một xưởng cơ khí dự định làm hai loại sản phẩm A và B. Để sản xuất một sản phẩm loại A cần 2 giờ máy làm việc và 1 kg nguyên liệu. Để sản xuất một sản phẩm loại B cần 4 giờ máy làm việc và 2 kg nguyên liệu. Xưởng có tối đa 100 kg nguyên liệu và 220 giờ làm việc của máy. Biết rằng mỗi sản phẩm loại A mang lại lợi nhuận 30 nghìn đồng, mỗi sản phẩm loại B mang lại lợi nhuận 50 nghìn đồng. Hỏi xưởng cần sản xuất bao nhiêu sản phẩm loại B để đạt lợi nhuận cao nhất?", "correctAnswer": 0, "acceptedFormats": ["0", "0 sản phẩm"], "hint": "Bước 1: Gọi $x, y$ lần lượt là số sản phẩm loại A và B ($x, y \\ge 0$).<br>Bước 2: Lập hệ bất phương trình dựa trên giới hạn nguyên liệu ($x + 2y \\le 100$) và giờ làm việc ($2x + 4y \\le 220$).<br>Bước 3: Hàm mục tiêu là $F(x,y) = 30x + 50y$.<br>Bước 4: Xác định miền nghiệm (đa giác) và tính giá trị $F$ tại các đỉnh. Đỉnh nào cho giá trị lớn nhất chính là đáp án." },
+            { "id": "e1_p3_q5", "text": "Tính số trung bình cộng của mẫu số liệu cho bởi bảng phân bố tần số sau:<br><table class='stats-table'><tr><th>Chiều cao (cm)</th><td>150</td><td>155</td><td>160</td><td>165</td></tr><tr><th>Số HS</th><td>5</td><td>15</td><td>10</td><td>10</td></tr></table>(Làm tròn 1 số thập phân)", "correctAnswer": 158.1, "acceptedFormats": ["158.1", "158,1"], "hint": "Số trung bình cộng $\\bar{x} = \\frac{n_1x_1 + n_2x_2 + ... + n_kx_k}{N}$.<br>Áp dụng vào bảng: $\\bar{x} = \\frac{5 \\cdot 150 + 15 \\cdot 155 + 10 \\cdot 160 + 10 \\cdot 165}{5+15+10+10}$.<br>Tính tổng các tích rồi chia cho tổng số học sinh." },
+            { "id": "e1_p3_q6", "text": "Tam giác $ABC$ có $AB=4, AC=5, S=5\\sqrt{3}$. Tính góc $A$ (độ) biết $A$ nhọn.", "correctAnswer": 60, "acceptedFormats": ["60", "60 độ", "60^o"], "hint": "Dùng công thức $S = \\frac{1}{2} AB \\cdot AC \\cdot \\sin A$. Thay số và tìm $\\sin A$, sau đó suy ra góc $A$." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "exam_02",
+      "parts": [
+        {
+          "type": "multiple_choice",
+          "questions": [
+            { "id": "e2_p1_q1", "text": "Cho tập hợp $X = \\{x \\in \\mathbb{R} \\mid (x-1)(x^2-1) = 0\\}$. Khẳng định nào sau đây đúng?", "options": [{ "id": "A", "text": "$X = \\{1\\}$" }, { "id": "B", "text": "$X = \\{-1; 1\\}$" }, { "id": "C", "text": "$X = \\{-1\\}$" }, { "id": "D", "text": "$X = \\{0; 1\\}$" }], "correctAnswer": "B", "hint": "Giải phương trình tích: $x-1=0$ hoặc $x^2-1=0$. Tập hợp chỉ liệt kê các phần tử khác nhau." },
+            { "id": "e2_p1_q2", "text": "Miền nghiệm của bất phương trình $x - 2y + 4 > 0$ chứa điểm nào sau đây?", "options": [{ "id": "A", "text": "M(0; 3)" }, { "id": "B", "text": "N(1; 5)" }, { "id": "C", "text": "P(-4; 0)" }, { "id": "D", "text": "Q(0; 0)" }], "correctAnswer": "D", "hint": "Thay tọa độ từng điểm vào BPT. Điểm nào làm BPT đúng thì thuộc miền nghiệm. Ví dụ thay $Q(0;0)$: $0 - 0 + 4 > 0$ (Đúng)." },
+            { "id": "e2_p1_q3", "text": "Biết $\\sin \\alpha = \\frac{1}{2}$ và $\\alpha$ là góc tù. Giá trị của $\\cos \\alpha$ là:", "options": [{ "id": "A", "text": "$\\frac{\\sqrt{3}}{2}$" }, { "id": "B", "text": "$-\\frac{\\sqrt{3}}{2}$" }, { "id": "C", "text": "$\\frac{1}{2}$" }, { "id": "D", "text": "$-\\frac{1}{2}$" }], "correctAnswer": "B", "hint": "Góc tù ($90^\\circ < \\alpha < 180^\\circ$) thì cosin âm. Tính độ lớn bằng $\\sqrt{1 - \\sin^2 \\alpha}$." },
+            { "id": "e2_p1_q4", "text": "Cho tam giác $ABC$. Định lý Sin được phát biểu là:", "options": [{ "id": "A", "text": "$\\frac{a}{\\sin B} = \\frac{b}{\\sin A} = 2R$" }, { "id": "B", "text": "$\\frac{a}{\\sin A} = \\frac{b}{\\sin B} = R$" }, { "id": "C", "text": "$\\frac{a}{\\sin A} = \\frac{b}{\\sin B} = 2R$" }, { "id": "D", "text": "$a \\cdot \\sin A = b \\cdot \\sin B$" }], "correctAnswer": "C", "hint": "Định lý Sin: Tỉ số giữa một cạnh và sin góc đối diện bằng đường kính đường tròn ngoại tiếp ($2R$)." },
+            { "id": "e2_p1_q5", "text": "Cho 4 điểm phân biệt $A, B, C, D$. Vectơ $\\vec{u} = \\vec{AB} + \\vec{DC} + \\vec{BD} + \\vec{CA}$ bằng:", "options": [{ "id": "A", "text": "$\\vec{0}$" }, { "id": "B", "text": "$\\vec{AC}$" }, { "id": "C", "text": "$2\\vec{BD}$" }, { "id": "D", "text": "$\\vec{AD}$" }], "correctAnswer": "A", "hint": "Giao hoán và kết hợp các vectơ để nối đuôi nhau: $(\\vec{AB} + \\vec{BD}) + \\vec{DC} + \\vec{CA} = \\vec{AD} + \\vec{DC} + \\vec{CA} = \\vec{AC} + \\vec{CA} = ...$" },
+            { "id": "e2_p1_q6", "text": "Trong mặt phẳng $Oxy$, cho $A(2; -3)$ và $B(4; 7)$. Tọa độ của vectơ $\\vec{AB}$ là:", "options": [{ "id": "A", "text": "$(2; 10)$" }, { "id": "B", "text": "$(6; 4)$" }, { "id": "C", "text": "$(2; 4)$" }, { "id": "D", "text": "$(-2; -10)$" }], "correctAnswer": "A", "hint": "Công thức: $\\vec{AB} = (x_B - x_A; y_B - y_A)$." },
+            { "id": "e2_p1_q7", "text": "Cho tam giác $ABC$ có trọng tâm $G$. Đẳng thức nào sau đây đúng?", "options": [{ "id": "A", "text": "$\\vec{GA} + \\vec{GB} + \\vec{GC} = \\vec{0}$" }, { "id": "B", "text": "$\\vec{GA} + \\vec{GB} = \\vec{GC}$" }, { "id": "C", "text": "$\\vec{GA} + \\vec{GB} + \\vec{GC} = 3\\vec{AB}$" }, { "id": "D", "text": "$\\vec{GA} = \\vec{GB} + \\vec{GC}$" }], "correctAnswer": "A", "hint": "Tính chất cơ bản của trọng tâm: Tổng ba vectơ từ trọng tâm đến ba đỉnh bằng vectơ 0." },
+            { "id": "e2_p1_q8", "text": "Cho $\\vec{a}(1; 1)$ và $\\vec{b}(0; 1)$. Góc giữa hai vectơ này là:", "options": [{ "id": "A", "text": "$45^\\circ$" }, { "id": "B", "text": "$60^\\circ$" }, { "id": "C", "text": "$90^\\circ$" }, { "id": "D", "text": "$135^\\circ$" }], "correctAnswer": "A", "hint": "Dùng công thức: $\\cos(\\vec{a}, \\vec{b}) = \\frac{\\vec{a} \\cdot \\vec{b}}{|\\vec{a}| \\cdot |\\vec{b}|} = \\frac{1.0 + 1.1}{\\sqrt{1^2+1^2} \\cdot \\sqrt{0^2+1^2}}$." },
+            { "id": "e2_p1_q9", "text": "Trong các câu sau, câu nào là một mệnh đề?", "options": [{ "id": "A", "text": "Hôm nay trời đẹp quá!" }, { "id": "B", "text": "Bạn có thích học Toán không?" }, { "id": "C", "text": "Số 4 là một số nguyên tố." }, { "id": "D", "text": "Hãy làm bài tập về nhà!" }], "correctAnswer": "C", "hint": "Mệnh đề là một câu khẳng định có tính đúng hoặc sai rõ ràng. Câu cảm thán, câu hỏi, câu mệnh lệnh không phải là mệnh đề." },
+            { "id": "e2_p1_q10", "text": "Cho mẫu số liệu: 10, 10, 10, 10, 10. Độ lệch chuẩn của mẫu số liệu là:", "options": [{ "id": "A", "text": "10" }, { "id": "B", "text": "5" }, { "id": "C", "text": "1" }, { "id": "D", "text": "0" }], "correctAnswer": "D", "hint": "Các số liệu giống hệt nhau thì không có sự biến thiên, nên phương sai và độ lệch chuẩn đều bằng 0." },
+            { "id": "e2_p1_q11", "text": "Tam giác ABC có $b=6, c=8, A=60^\\circ$. Độ dài cạnh $a$ là:", "options": [{ "id": "A", "text": "$2\\sqrt{13}$" }, { "id": "B", "text": "$2\\sqrt{37}$" }, { "id": "C", "text": "$\\sqrt{52}$" }, { "id": "D", "text": "$10$" }], "correctAnswer": "A", "hint": "Áp dụng định lý Cosin: $a^2 = b^2 + c^2 - 2bc \\cos A$." },
+            { "id": "e2_p1_q12", "text": "Số $\\sqrt{2} \\approx 1.41421356...$ quy tròn đến hàng phần nghìn là:", "options": [{ "id": "A", "text": "1.41" }, { "id": "B", "text": "1.415" }, { "id": "C", "text": "1.414" }, { "id": "D", "text": "1.42" }], "correctAnswer": "C", "hint": "Hàng phần nghìn là chữ số thứ 3 sau dấu phẩy (số 4). Chữ số sau nó là 2 (< 5) nên giữ nguyên." }
+          ]
+        },
+        {
+          "type": "true_false",
+          "questions": [
+            { "id": "e2_p2_q1", "text": "Cho tập hợp $A = \\{x \\in \\mathbb{R} | 1 < x \\le 4\\}$ và $B = [2; 6]$.", "subQuestions": [{ "id": "a", "text": "$A = (1; 4]$", "isCorrect": true }, { "id": "b", "text": "$A \\cap B = [2; 4]$", "isCorrect": true }, { "id": "c", "text": "$A \\cup B = (1; 6)$", "isCorrect": false }, { "id": "d", "text": "$C_{\\mathbb{R}}A = (-\\infty; 1] \\cup (4; +\\infty)$", "isCorrect": true }], "hint": "a) Ký hiệu khoảng/đoạn.<br>b) Giao của $(1; 4]$ và $[2; 6]$ là $[2; 4]$.<br>c) Hợp là lấy hết: $(1; 6]$.<br>d) Phần bù của $A$ trong $\\mathbb{R}$ là bỏ đi khoảng $(1; 4]$, còn lại $\\le 1$ và $> 4$." },
+            { "id": "e2_p2_q2", "text": "Cho tam giác $ABC$ vuông tại $A$, có $AB=3, AC=4$.", "subQuestions": [{ "id": "a", "text": "Diện tích tam giác là 6.", "isCorrect": true }, { "id": "b", "text": "Bán kính đường tròn ngoại tiếp $R = 2.5$.", "isCorrect": true }, { "id": "c", "text": "Độ dài đường cao $h_a = 2.4$.", "isCorrect": true }, { "id": "d", "text": "$\\vec{AB} \\cdot \\vec{BC} = 9$.", "isCorrect": false }], "hint": "a) Tam giác vuông: $S = 1/2 \\cdot AB \\cdot AC$.<br>b) Cạnh huyền $BC=5$. Tâm ngoại tiếp là trung điểm cạnh huyền: $R = BC/2$.<br>c) $h_a \\cdot BC = AB \\cdot AC \\Rightarrow h_a = 12/5$.<br>d) $\\vec{AB} \\cdot \\vec{BC} = \\vec{AB} \\cdot (\\vec{BA} + \\vec{AC}) = -AB^2 + 0 = -9$." },
+            { "id": "e2_p2_q3", "text": "Trong mặt phẳng $Oxy$, cho $A(2; 1), B(0; -3), C(4; -1)$.", "subQuestions": [{ "id": "a", "text": "Trọng tâm $G$ của tam giác $ABC$ là $G(2; -1)$.", "isCorrect": true }, { "id": "b", "text": "Điểm $M(1; -2)$ là trung điểm của $BC$.", "isCorrect": false }, { "id": "c", "text": "Ba điểm $A, B, C$ tạo thành tam giác cân tại $A$.", "isCorrect": false }, { "id": "d", "text": "Điểm $D(6; 3)$ làm cho tứ giác $ABCD$ là hình bình hành.", "isCorrect": true }], "hint": "a) Cộng tọa độ chia 3.<br>b) Cộng tọa độ $B$ và $C$ chia 2. Trung điểm $BC$ là $(2; -2)$.<br>c) Tính độ dài $AB, AC, BC$. Kiểm tra xem có cặp nào bằng nhau không.<br>d) $\\vec{AB} = \\vec{DC}$." },
+            { "id": "e2_p2_q4", "text": "Cho bảng phân bố tần số về điểm thi của 20 học sinh:<br><table class='stats-table'><tr><th>Điểm</th><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td></tr><tr><th>Số HS</th><td>2</td><td>5</td><td>8</td><td>4</td><td>1</td></tr></table>", "subQuestions": [{ "id": "a", "text": "Cỡ mẫu là 20.", "isCorrect": true }, { "id": "b", "text": "Số trung bình cộng xấp xỉ 6.8.", "isCorrect": false }, { "id": "c", "text": "Mốt của mẫu số liệu là 7.", "isCorrect": true }, { "id": "d", "text": "Trung vị của mẫu số liệu là 7.", "isCorrect": true }], "hint": "a) Tổng tần số $N=20$.<br>b) Tính $\\bar{x} = \\frac{\\sum n_ix_i}{20}$.<br>c) Mốt là điểm có số HS nhiều nhất.<br>d) Trung vị là trung bình cộng của giá trị thứ 10 và 11 (sau khi sắp xếp, bảng tần số đã sắp xếp rồi)." }
+          ]
+        },
+        {
+          "type": "short_answer",
+          "questions": [
+            { "id": "e2_p3_q1", "text": "Cho $\\cos \\alpha = -\\frac{1}{3}$. Tính giá trị của biểu thức $P = 3\\sin^2 \\alpha + \\cos^2 \\alpha$.", "correctAnswer": 2.78, "acceptedFormats": ["2.78", "2,78", "25/9"], "hint": "Thay $\\sin^2 \\alpha = 1 - \\cos^2 \\alpha$ vào biểu thức $P$, sau đó thay giá trị $\\cos \\alpha$ vào." },
+            { "id": "e2_p3_q2", "text": "Hai lực $F_1 = 60N, F_2 = 80N$ cùng tác dụng vào một vật và tạo với nhau góc $90^\\circ$. Tính độ lớn hợp lực (Newton).", "correctAnswer": 100, "acceptedFormats": ["100", "100N"], "hint": "Vì hai lực vuông góc, hợp lực là cạnh huyền tam giác vuông: $F = \\sqrt{F_1^2 + F_2^2}$." },
+            { "id": "e2_p3_q3", "text": "Tìm $m$ để hai vectơ $\\vec{u} = (m; 2)$ và $\\vec{v} = (3; -6)$ cùng phương.", "correctAnswer": -1, "acceptedFormats": ["-1"], "hint": "Hai vectơ cùng phương khi hoành/hoành = tung/tung: $\\frac{m}{3} = \\frac{2}{-6}$." },
+            { "id": "e2_p3_q4", "text": "Một hộ gia đình cần mua hai loại thực phẩm A và B để đảm bảo lượng dinh dưỡng hàng ngày. Biết rằng mỗi kg thực phẩm A chứa 30 đơn vị protein, 20 đơn vị lipid và có giá 30 nghìn đồng. Mỗi kg thực phẩm B chứa 20 đơn vị protein, 40 đơn vị lipid và có giá 40 nghìn đồng. Gia đình cần tối thiểu 900 đơn vị protein và 400 đơn vị lipid. Hãy tính chi phí thấp nhất (nghìn đồng) để mua đủ lượng dinh dưỡng cần thiết.", "correctAnswer": 900, "acceptedFormats": ["900", "900k"], "hint": "Bước 1: Gọi $x, y$ là số kg thực phẩm A và B ($x, y \\ge 0$).<br>Bước 2: Lập hệ BPT: $30x + 20y \\ge 900$ (Protein) và $20x + 40y \\ge 400$ (Lipid).<br>Bước 3: Hàm chi phí $T = 30x + 40y$.<br>Bước 4: Vẽ miền nghiệm và tìm tọa độ các đỉnh. Thay tọa độ vào hàm $T$ để tìm giá trị nhỏ nhất." },
+            { "id": "e2_p3_q5", "text": "Cho mẫu số liệu: 2, 4, 6, 8, 10. Tính phương sai của mẫu số liệu.", "correctAnswer": 8, "acceptedFormats": ["8", "8.0"], "hint": "Bước 1: Tính số trung bình $\\bar{x}$. Bước 2: Tính tổng bình phương độ lệch $\\frac{\\sum (x_i - \\bar{x})^2}{N}$." },
+            { "id": "e2_p3_q6", "text": "Một mảnh đất hình tam giác có hai cạnh lần lượt dài 30m và 50m, góc kẹp giữa hai cạnh đó là $120^\\circ$. Tính chiều dài hàng rào cạnh còn lại.", "correctAnswer": 70, "acceptedFormats": ["70", "70m"], "hint": "Dùng định lý Cosin: $a^2 = b^2 + c^2 - 2bc \\cos A$. Với $\\cos 120^\\circ = -0.5$." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "exam_03",
+      "parts": [
+        {
+          "type": "multiple_choice",
+          "questions": [
+            { "id": "e3_p1_q1", "text": "Giao của hai tập hợp $A = (-3; 4)$ và $B = [0; +\\infty)$ là:", "options": [{ "id": "A", "text": "$[0; 4)$" }, { "id": "B", "text": "$(-3; +\\infty)$" }, { "id": "C", "text": "$(0; 4)$" }, { "id": "D", "text": "$[-3; 0]$" }], "correctAnswer": "A", "hint": "Vẽ trục số. Lấy phần gạch chéo chung của cả hai tập hợp." },
+            { "id": "e3_p1_q2", "text": "Cặp số $(-1; 2)$ là nghiệm của bất phương trình nào?", "options": [{ "id": "A", "text": "$x + y < 0$" }, { "id": "B", "text": "$2x + y > 1$" }, { "id": "C", "text": "$x - y + 4 > 0$" }, { "id": "D", "text": "$-x + 2y < 3$" }], "correctAnswer": "C", "hint": "Thay $x=-1, y=2$ vào từng đáp án xem cái nào đúng. C: $-1 - 2 + 4 = 1 > 0$ (Đúng)." },
+            { "id": "e3_p1_q3", "text": "Đẳng thức nào sau đây sai?", "options": [{ "id": "A", "text": "$\\sin 45^\\circ = \\cos 45^\\circ$" }, { "id": "B", "text": "$\\sin 60^\\circ = \\cos 30^\\circ$" }, { "id": "C", "text": "$\\tan 30^\\circ = \\cot 30^\\circ$" }, { "id": "D", "text": "$\\sin 90^\\circ = 1$" }], "correctAnswer": "C", "hint": "Kiểm tra giá trị lượng giác đặc biệt. $\\tan 30^\\circ = \\frac{1}{\\sqrt{3}}$, $\\cot 30^\\circ = \\sqrt{3}$." },
+            { "id": "e3_p1_q4", "text": "Tam giác ABC có $AC = 10, A = 30^\\circ, B = 45^\\circ$. Độ dài cạnh $BC$ bằng:", "options": [{ "id": "A", "text": "$5\\sqrt{2}$" }, { "id": "B", "text": "$10\\sqrt{2}$" }, { "id": "C", "text": "$5$" }, { "id": "D", "text": "$10$" }], "correctAnswer": "A", "hint": "Dùng định lý Sin: $\\frac{BC}{\\sin A} = \\frac{AC}{\\sin B}$." },
+            { "id": "e3_p1_q5", "text": "Cho tam giác đều $ABC$ cạnh $a$. Độ dài vectơ $\\vec{AB} + \\vec{AC}$ bằng:", "options": [{ "id": "A", "text": "$a$" }, { "id": "B", "text": "$a\\sqrt{3}$" }, { "id": "C", "text": "$2a$" }, { "id": "D", "text": "$\\frac{a\\sqrt{3}}{2}$" }], "correctAnswer": "B", "hint": "Dựng hình bình hành (ở đây là hình thoi) $ABDC$. Tổng là vectơ đường chéo $\\vec{AD}$. Độ dài đường chéo hình thoi = $2 \\cdot \\text{đường cao tam giác đều}$." },
+            { "id": "e3_p1_q6", "text": "Trên trục $Ox$, tọa độ điểm $M$ cách gốc $O$ một khoảng bằng 3 là:", "options": [{ "id": "A", "text": "$M(3; 0)$ hoặc $M(-3; 0)$" }, { "id": "B", "text": "$M(0; 3)$ hoặc $M(0; -3)$" }, { "id": "C", "text": "Chỉ $M(3; 0)$" }, { "id": "D", "text": "Chỉ $M(-3; 0)$" }], "correctAnswer": "A", "hint": "Trên trục $Ox$ thì tung độ bằng 0. Khoảng cách bằng 3 thì trị tuyệt đối hoành độ bằng 3." },
+            { "id": "e3_p1_q7", "text": "Cho $A(-2; 3), B(4; 5)$. Tìm tọa độ vectơ $\\vec{u} = 2\\vec{AB}$.", "options": [{ "id": "A", "text": "$(12; 4)$" }, { "id": "B", "text": "$(6; 2)$" }, { "id": "C", "text": "$(2; 8)$" }, { "id": "D", "text": "$(4; 16)$" }], "correctAnswer": "A", "hint": "Tính vectơ $\\vec{AB}$ trước, sau đó nhân cả hoành và tung với 2." },
+            { "id": "e3_p1_q8", "text": "Nếu $\\vec{a} \\cdot \\vec{b} = -|\\vec{a}|.|\\vec{b}|$ thì góc giữa hai vectơ là:", "options": [{ "id": "A", "text": "$0^\\circ$" }, { "id": "B", "text": "$90^\\circ$" }, { "id": "C", "text": "$180^\\circ$" }, { "id": "D", "text": "$45^\\circ$" }], "correctAnswer": "C", "hint": "Công thức tích vô hướng: $\\vec{a}\\vec{b} = |a||b|\\cos \\alpha$. Để bằng $-|a||b|$ thì $\\cos \\alpha$ phải bằng -1." },
+            { "id": "e3_p1_q9", "text": "Khoảng tứ phân vị của mẫu số liệu là hiệu số giữa:", "options": [{ "id": "A", "text": "Tứ phân vị thứ ba và tứ phân vị thứ nhất" }, { "id": "B", "text": "Giá trị lớn nhất và giá trị nhỏ nhất" }, { "id": "C", "text": "Tứ phân vị thứ ba và trung vị" }, { "id": "D", "text": "Tứ phân vị thứ nhất và trung vị" }], "correctAnswer": "A", "hint": "Định nghĩa: $\\Delta_Q = Q_3 - Q_1$." },
+            { "id": "e3_p1_q10", "text": "Cho các số liệu thống kê ghi lại tuổi thọ (năm) của 4 bóng đèn: 10, 12, 10, 14. Trung vị của mẫu số liệu là:", "options": [{ "id": "A", "text": "11" }, { "id": "B", "text": "11.5" }, { "id": "C", "text": "12" }, { "id": "D", "text": "10" }], "correctAnswer": "A", "hint": "Sắp xếp: 10, 10, 12, 14. Vì số lượng mẫu là chẵn (4), trung vị là trung bình cộng của 2 số giữa (10 và 12)." },
+            { "id": "e3_p1_q11", "text": "Bán kính đường tròn ngoại tiếp tam giác đều cạnh $a$ là:", "options": [{ "id": "A", "text": "$\\frac{a\\sqrt{3}}{3}$" }, { "id": "B", "text": "$\\frac{a\\sqrt{3}}{2}$" }, { "id": "C", "text": "$\\frac{a\\sqrt{3}}{6}$" }, { "id": "D", "text": "$a$" }], "correctAnswer": "A", "hint": "Trong tam giác đều, tâm đường tròn ngoại tiếp cũng là trọng tâm. Bán kính $R$ bằng 2/3 đường cao. Đường cao $h = \\frac{a\\sqrt{3}}{2}$." },
+            { "id": "e3_p1_q12", "text": "Đo chiều dài cái bàn được $l = 120\\text{cm} \\pm 0.5\\text{cm}$. Sai số tương đối là:", "options": [{ "id": "A", "text": "$\\le 0.42\\%﻿$" }, { "id": "B", "text": "$\\le 0.5\\%$" }, { "id": "C", "text": "$0.5$" }, { "id": "D", "text": "$0.4$" }], "correctAnswer": "A", "hint": "Sai số tương đối $\\delta_a \\le \\frac{d}{|a|} = \\frac{0.5}{120}$." }
+          ]
+        },
+        {
+          "type": "true_false",
+          "questions": [
+            { "id": "e3_p2_q1", "text": "Cho $A = \\{x \\in \\mathbb{Z} | -2 < x < 3\\}$.", "subQuestions": [{ "id": "a", "text": "Tập $A$ có 4 phần tử.", "isCorrect": true }, { "id": "b", "text": "Tổng các phần tử của $A$ bằng 2.", "isCorrect": true }, { "id": "c", "text": "Tập con của $A$ chỉ có các tập hợp có 1 phần tử.", "isCorrect": false }, { "id": "d", "text": "$A \\cap \\mathbb{N}^* = \\{1; 2\\}$.", "isCorrect": true }], "hint": "a) Liệt kê $A$: $\\{-1, 0, 1, 2\\}$.<br>b) Cộng các phần tử lại.<br>c) Tập con có thể có 0, 1, 2, 3, hoặc 4 phần tử.<br>d) Giao với số tự nhiên khác 0." },
+            { "id": "e3_p2_q2", "text": "Cho tam giác $ABC$ có $AC=8, AB=5$ và góc $A=60^\\circ$.", "subQuestions": [{ "id": "a", "text": "Cạnh $BC = 7$.", "isCorrect": true }, { "id": "b", "text": "Diện tích tam giác $S = 10\\sqrt{3}$.", "isCorrect": true }, { "id": "c", "text": "Bán kính đường tròn ngoại tiếp $R = \\frac{7}{\\sqrt{3}}$.", "isCorrect": true }, { "id": "d", "text": "Độ dài đường cao kẻ từ $A$ là $h_a = 5$.", "isCorrect": false }], "hint": "a) Định lý Cosin tính $BC$.<br>b) $S = 1/2 \\cdot b \\cdot c \\cdot \\sin A$.<br>c) Định lý Sin: $a / \\sin A = 2R$.<br>d) $S = 1/2 \\cdot a \\cdot h_a \\Rightarrow h_a = 2S/a$." },
+            { "id": "e3_p2_q3", "text": "Cho hình vuông $ABCD$ cạnh 2.", "subQuestions": [{ "id": "a", "text": "$|\\vec{AB} + \\vec{AD}| = 2\\sqrt{2}$.", "isCorrect": true }, { "id": "b", "text": "$\\vec{AB} \\cdot \\vec{AC} = 4$.", "isCorrect": true }, { "id": "c", "text": "$\\vec{AB} - \\vec{AD} = \\vec{BD}$.", "isCorrect": false }, { "id": "d", "text": "$(\\vec{AB} + \\vec{AC}) \\cdot \\vec{AD} = 8$.", "isCorrect": false }], "hint": "a) Tổng là vectơ đường chéo $\\vec{AC}$.<br>b) $\\vec{AB} \\cdot \\vec{AC} = |AB| \\cdot |AC| \\cdot \\cos 45^\\circ$.<br>c) Quy tắc hiệu: $\\vec{AB} - \\vec{AD} = \\vec{DB}$.<br>d) Phân phối: $\\vec{AB}\\cdot\\vec{AD} + \\vec{AC}\\cdot\\vec{AD} = 0 + 4 = 4$." },
+            { "id": "e3_p2_q4", "text": "Mẫu số liệu về thời gian tự học (phút) cho bởi bảng sau:<br><table class='stats-table'><tr><th>Thời gian (phút)</th><td>30</td><td>45</td><td>60</td><td>90</td><td>120</td></tr><tr><th>Số HS</th><td>2</td><td>2</td><td>1</td><td>1</td><td>1</td></tr></table>", "subQuestions": [{ "id": "a", "text": "Mốt của mẫu là 30 và 45.", "isCorrect": true }, { "id": "b", "text": "Trung vị là 45.", "isCorrect": true }, { "id": "c", "text": "Số trung bình lớn hơn 60.", "isCorrect": false }, { "id": "d", "text": "Độ lệch chuẩn xấp xỉ 31.1.", "isCorrect": true }], "hint": "a) Tìm giá trị có tần số lớn nhất.<br>b) Tổng $N=7$ (lẻ), trung vị là giá trị thứ 4.<br>c) Tính trung bình cộng theo công thức bảng tần số.<br>d) Dùng máy tính cầm tay hoặc công thức phương sai để kiểm tra." }
+          ]
+        },
+        {
+          "type": "short_answer",
+          "questions": [
+            { "id": "e3_p3_q1", "text": "Tính giá trị $M = \\sin^2 10^\\circ + \\sin^2 20^\\circ + ... + \\sin^2 80^\\circ$.", "correctAnswer": 4, "acceptedFormats": ["4", "4.0"], "hint": "Nhóm các cặp góc phụ nhau: $(\\sin^2 10^\\circ + \\sin^2 80^\\circ) = (\\sin^2 10^\\circ + \\cos^2 10^\\circ) = 1$. Có bao nhiêu cặp như vậy?" },
+            { "id": "e3_p3_q2", "text": "Hai trạm quan sát $A$ và $B$ cách nhau 10 km cùng theo dõi một mục tiêu $C$. Tại $A$ đo được góc $\\widehat{CAB} = 75^\\circ$. Tại $B$ đo được góc $\\widehat{CBA} = 60^\\circ$. Tính khoảng cách từ trạm $B$ đến mục tiêu $C$ (làm tròn 1 số thập phân).", "correctAnswer": 13.7, "acceptedFormats": ["13.7", "13,7"], "hint": "Bước 1: Tính góc $C$ dựa vào tổng 3 góc trong tam giác: $\\widehat{C} = 180^\\circ - (\\widehat{A} + \\widehat{B})$.<br>Bước 2: Áp dụng định lý Sin: $\\frac{BC}{\\sin A} = \\frac{AB}{\\sin C}$.<br>Bước 3: Thay số $AB=10, \\widehat{A}=75^\\circ, \\widehat{C}=...$ để tính $BC$." },
+            { "id": "e3_p3_q3", "text": "Trong mặt phẳng $Oxy$, cho $A(1; 2), B(-2; 6)$. Tìm tung độ điểm $M$ thuộc trục $Oy$ để tam giác $ABM$ vuông tại $A$.", "correctAnswer": 1.25, "acceptedFormats": ["1.25", "1,25", "5/4"], "hint": "$M$ thuộc $Oy$ nên $M(0; y)$. Tam giác vuông tại $A$ nên $\\vec{AM} \\cdot \\vec{AB} = 0$. Tính các vectơ và giải phương trình." },
+            { "id": "e3_p3_q4", "text": "Một công ty vận tải cần vận chuyển ít nhất 140 tấn hàng hóa. Công ty có thể thuê hai loại xe: Xe loại A có trọng tải 20 tấn, giá thuê 3 triệu đồng/chuyến. Xe loại B có trọng tải 10 tấn, giá thuê 2 triệu đồng/chuyến. Biết rằng do quy định về bến bãi, tổng số xe thuê không được vượt quá 9 xe. Hỏi công ty phải thuê bao nhiêu xe mỗi loại để chi phí vận chuyển là thấp nhất? (Nhập kết quả là số tiền chi phí thấp nhất, đơn vị triệu đồng).", "correctAnswer": 21, "acceptedFormats": ["21", "21 triệu"], "hint": "Bước 1: Gọi $x, y$ là số xe loại A và B ($x, y \\in \\mathbb{N}$).<br>Bước 2: Lập hệ BPT: $20x + 10y \ge 140$ (Tải trọng) và $x + y \\le 9$ (Bến bãi).<br>Bước 3: Hàm chi phí $C = 3x + 2y$.<br>Bước 4: Liệt kê các cặp $(x, y)$ nguyên thỏa mãn hệ BPT. Tính chi phí cho từng cặp và chọn số nhỏ nhất." },
+            { "id": "e3_p3_q5", "text": "Cho bảng phân bố tần số sau:<br><table class='stats-table'><tr><th>Giá trị</th><td>10</td><td>30</td><td>50</td><td>70</td></tr><tr><th>Tần số</th><td>5</td><td>12</td><td>25</td><td>8</td></tr></table>Tìm mốt $M_o$.", "correctAnswer": 50, "acceptedFormats": ["50", "50.0"], "hint": "Mốt là giá trị có tần số lớn nhất. Nhìn vào hàng Tần số để tìm max, sau đó dóng lên hàng Giá trị." },
+            { "id": "e3_p3_q6", "text": "Cho hình thoi $ABCD$ có cạnh bằng 1 và góc $BAD = 60^\\circ$. Tính tích vô hướng $\\vec{AB} \\cdot \\vec{AD}$.", "correctAnswer": 0.5, "acceptedFormats": ["0.5", "1/2", "0,5"], "hint": "Độ dài $AB=AD=1$. Góc giữa hai vectơ chung gốc $A$ chính là góc $BAD$. Áp dụng công thức tích vô hướng." }
+          ]
+        }
+      ]
+    }
+  ]
+};
+
+        // --- APP STATE ---
+        let currentQuiz = [];
+        let userAnswers = {};
+        let quizSubmitted = false;
+        let studentInfo = { name: "", class: "" };
+        let timerInterval;
+        let seconds = 0;
+        let startTime = null; // New variable to track start time
+
+        // --- CORE FUNCTIONS ---
+
+        // 1. Start Flow
+        function startQuizFlow() {
+            const nameInput = document.getElementById('input-name').value.trim();
+            const classInput = document.getElementById('input-class').value.trim();
+            const errorMsg = document.getElementById('welcome-error');
+            const urlWarning = document.getElementById('url-warning');
+
+            if (!nameInput || !classInput) {
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+
+            // Check if Script URL is set
+            if (!GOOGLE_APPS_SCRIPT_URL) {
+                urlWarning.classList.remove('hidden');
+                // You can choose to block here or let them proceed without saving
+                // For now, let's let them proceed but keep the warning visible in console/alert if needed
+            }
+
+            studentInfo = { name: nameInput, class: classInput };
+            
+            // Update UI with student info
+            document.getElementById('header-name').innerText = studentInfo.name;
+            document.getElementById('header-class').innerText = studentInfo.class;
+            document.getElementById('student-name-result').innerText = `${studentInfo.name} - ${studentInfo.class}`;
+            
+            // Switch screens
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('user-info-display').classList.remove('hidden');
+            document.getElementById('timer-badge').classList.remove('hidden');
+            
+            initQuiz();
+        }
+
+        // 2. Init Logic
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function generateQuiz() {
+            let allMC = [];
+            let allTF = [];
+            let allSA = [];
+
+            QUESTION_BANK.exams.forEach(exam => {
+                exam.parts.forEach(part => {
+                    if (part.type === 'multiple_choice') allMC.push(...part.questions);
+                    if (part.type === 'true_false') allTF.push(...part.questions);
+                    if (part.type === 'short_answer') allSA.push(...part.questions);
+                });
+            });
+
+            return {
+                mc: shuffleArray([...allMC]).slice(0, 12),
+                tf: shuffleArray([...allTF]).slice(0, 4),
+                sa: shuffleArray([...allSA]).slice(0, 6)
+            };
+        }
+
+        function initQuiz() {
+            quizSubmitted = false;
+            userAnswers = {};
+            document.getElementById('result-modal').classList.add('hidden');
+            document.getElementById('loading-screen').classList.remove('hidden');
+            document.getElementById('quiz-container').innerHTML = '';
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('action-bar').classList.add('hidden');
+            
+            setTimeout(() => {
+                currentQuiz = generateQuiz();
+                renderQuiz(currentQuiz);
+                document.getElementById('loading-screen').classList.add('hidden');
+                document.getElementById('quiz-container').classList.remove('hidden');
+                document.getElementById('action-bar').classList.remove('hidden');
+                
+                // Start tracking time
+                startTime = new Date();
+                startTimer();
+            }, 800);
+        }
+
+        // 3. Render Quiz (SAME AS BEFORE)
+        function renderQuiz(data) {
+            const container = document.getElementById('quiz-container');
+            let html = '';
+
+            // PART 1
+            html += `<div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-indigo-600 px-6 py-4"><h2 class="text-white font-bold text-lg">Phần I: Trắc nghiệm (3.0 điểm)</h2></div>
+                <div class="p-6 space-y-8">`;
+            data.mc.forEach((q, index) => {
+                html += `
+                <div class="question-card" id="card-${q.id}">
+                    <p class="font-semibold text-slate-800 mb-3 math-content"><span class="text-indigo-600 mr-2">Câu ${index + 1}:</span>${q.text}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        ${q.options.map(opt => `
+                            <label class="option-label cursor-pointer border border-slate-200 rounded-lg p-3 flex items-center gap-3 transition-colors" id="label-${q.id}-${opt.id}">
+                                <input type="radio" name="${q.id}" value="${opt.id}" onchange="saveAnswer('${q.id}', '${opt.id}')" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500 border-gray-300">
+                                <span class="text-slate-700 math-content"><span class="font-bold mr-1">${opt.id}.</span> ${opt.text}</span>
+                            </label>`).join('')}
+                    </div>
+                </div>`;
+            });
+            html += `</div></div>`;
+
+            // PART 2
+            html += `<div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-indigo-600 px-6 py-4"><h2 class="text-white font-bold text-lg">Phần II: Đúng / Sai (4.0 điểm)</h2></div>
+                <div class="p-6 space-y-8">`;
+            data.tf.forEach((q, index) => {
+                html += `
+                <div class="question-card" id="card-${q.id}">
+                    <p class="font-semibold text-slate-800 mb-3 math-content"><span class="text-indigo-600 mr-2">Câu ${index + 1}:</span>${q.text}</p>
+                    <div class="border rounded-lg overflow-hidden">
+                        <table class="w-full text-sm text-left text-slate-600">
+                            <thead class="text-xs text-slate-700 uppercase bg-slate-50 border-b">
+                                <tr><th class="px-4 py-3 w-full">Phát biểu</th><th class="px-4 py-3 text-center w-16">Đ</th><th class="px-4 py-3 text-center w-16">S</th></tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                ${q.subQuestions.map(sub => `
+                                    <tr id="row-${sub.id}">
+                                        <td class="px-4 py-3 math-content">${sub.text}</td>
+                                        <td class="px-4 py-3 text-center"><input type="radio" name="${q.id}_${sub.id}" value="true" onchange="saveTFAnswer('${q.id}', '${sub.id}', true)" class="w-4 h-4 text-indigo-600"></td>
+                                        <td class="px-4 py-3 text-center"><input type="radio" name="${q.id}_${sub.id}" value="false" onchange="saveTFAnswer('${q.id}', '${sub.id}', false)" class="w-4 h-4 text-indigo-600"></td>
+                                    </tr>`).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>`;
+            });
+            html += `</div></div>`;
+
+            // PART 3
+            html += `<div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-indigo-600 px-6 py-4"><h2 class="text-white font-bold text-lg">Phần III: Trả lời ngắn (3.0 điểm)</h2></div>
+                <div class="p-6 space-y-8">`;
+            data.sa.forEach((q, index) => {
+                html += `
+                <div class="question-card" id="card-${q.id}">
+                    <p class="font-semibold text-slate-800 mb-3 math-content"><span class="text-indigo-600 mr-2">Câu ${index + 1}:</span>${q.text}</p>
+                    <div class="max-w-xs">
+                        <label class="block mb-2 text-sm font-medium text-slate-600">Đáp án của bạn:</label>
+                        <input type="text" id="input-${q.id}" oninput="saveAnswer('${q.id}', this.value)" class="bg-slate-50 border border-slate-300 text-slate-900 text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 block w-full p-2.5" placeholder="Nhập kết quả...">
+                        <p id="feedback-${q.id}" class="mt-2 text-sm font-medium hidden"></p>
+                    </div>
+                </div>`;
+            });
+            html += `</div></div>`;
+
+            container.innerHTML = html;
+            if (window.MathJax) window.MathJax.typesetPromise();
+        }
+
+        // 4. Interaction Logic
+        function saveAnswer(qId, value) {
+            if(quizSubmitted) return;
+            userAnswers[qId] = value;
+            updateProgress();
+        }
+
+        function saveTFAnswer(qId, subId, value) {
+            if(quizSubmitted) return;
+            if (!userAnswers[qId]) userAnswers[qId] = {};
+            userAnswers[qId][subId] = value;
+            updateProgress();
+        }
+
+        function updateProgress() {
+            document.getElementById('progress-text').innerText = `${Object.keys(userAnswers).length}/22`; 
+        }
+
+        function startTimer() {
+            seconds = 0;
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                seconds++;
+                const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+                const s = (seconds % 60).toString().padStart(2, '0');
+                document.getElementById('timer').innerText = `${m}:${s}`;
+            }, 1000);
+        }
+
+        // 5. Grading & Results
+        function submitQuiz() {
+            if (quizSubmitted) return;
+            quizSubmitted = true;
+            clearInterval(timerInterval);
+            
+            // Calculate Submission Info
+            const finishTime = new Date();
+            const timeTakenSeconds = Math.floor((finishTime - startTime) / 1000);
+            const minutes = Math.floor(timeTakenSeconds / 60).toString().padStart(2, '0');
+            const secs = (timeTakenSeconds % 60).toString().padStart(2, '0');
+            const timeString = `${minutes}:${secs}`;
+            const dateString = finishTime.toLocaleString('vi-VN');
+
+            let p1 = 0, p2 = 0, p3 = 0;
+
+            // MC Grading
+            currentQuiz.mc.forEach(q => {
+                const userAns = userAnswers[q.id];
+                if (userAns) {
+                    if (userAns === q.correctAnswer) {
+                        p1 += 0.25;
+                        document.getElementById(`label-${q.id}-${userAns}`).classList.add('correct-bg');
+                    } else {
+                        document.getElementById(`label-${q.id}-${userAns}`).classList.add('incorrect-bg');
+                        document.getElementById(`label-${q.id}-${q.correctAnswer}`).classList.add('correct-bg');
+                    }
+                } else {
+                     document.getElementById(`label-${q.id}-${q.correctAnswer}`).classList.add('correct-bg');
+                }
+            });
+
+            // TF Grading
+            currentQuiz.tf.forEach(q => {
+                const userAnsObj = userAnswers[q.id] || {};
+                let correctCount = 0;
+                q.subQuestions.forEach(sub => {
+                    if (userAnsObj[sub.id] === sub.isCorrect) correctCount++;
+                });
+                if (correctCount === 1) p2 += 0.1;
+                else if (correctCount === 2) p2 += 0.25;
+                else if (correctCount === 3) p2 += 0.5;
+                else if (correctCount === 4) p2 += 1.0;
+            });
+
+            // SA Grading
+            currentQuiz.sa.forEach(q => {
+                const userVal = userAnswers[q.id];
+                const feedbackEl = document.getElementById(`feedback-${q.id}`);
+                feedbackEl.classList.remove('hidden');
+                if (userVal) {
+                    const normUser = userVal.toString().replace(',', '.').trim();
+                    const isCorrect = q.acceptedFormats.some(fmt => fmt.toString().replace(',', '.').trim() === normUser);
+                    if (isCorrect) {
+                        p3 += 0.5;
+                        feedbackEl.innerHTML = "Chính xác!";
+                        feedbackEl.className = "mt-2 text-sm font-bold text-green-600";
+                        document.getElementById(`input-${q.id}`).classList.add('border-green-500', 'bg-green-50');
+                    } else {
+                        feedbackEl.innerHTML = `Đáp án đúng: ${q.correctAnswer}`;
+                        feedbackEl.className = "mt-2 text-sm font-bold text-red-600";
+                        document.getElementById(`input-${q.id}`).classList.add('border-red-500', 'bg-red-50');
+                    }
+                } else {
+                    feedbackEl.innerHTML = `Đáp án đúng: ${q.correctAnswer}`;
+                    feedbackEl.className = "mt-2 text-sm font-bold text-red-600";
+                }
+            });
+
+            const total = Math.round((p1 + p2 + p3) * 100) / 100;
+            
+            // SEND DATA TO GOOGLE SHEET
+            if (GOOGLE_APPS_SCRIPT_URL) {
+                const payload = {
+                    date: dateString,
+                    name: studentInfo.name,
+                    class: studentInfo.class,
+                    score: total,
+                    time: timeString
+                };
+                sendDataToGoogleSheet(payload);
+            }
+
+            showResultModal(total, p1, p2, p3);
+        }
+
+        // New function to send data
+        function sendDataToGoogleSheet(data) {
+            const syncText = document.getElementById('sync-status');
+            syncText.innerText = "Đang đồng bộ kết quả...";
+            
+            fetch(GOOGLE_APPS_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors', // Important for Google Apps Script
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            })
+            .then(() => {
+                syncText.innerText = "Đã lưu kết quả thành công!";
+                syncText.classList.add('text-green-500');
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                syncText.innerText = "Lỗi khi lưu kết quả. Vui lòng chụp màn hình.";
+                syncText.classList.add('text-red-500');
+            });
+        }
+
+        function showResultModal(total, p1, p2, p3) {
+            const modal = document.getElementById('result-modal');
+            const iconDiv = document.getElementById('result-icon');
+            const title = document.getElementById('result-title');
+            const scoreDisplay = document.getElementById('result-score');
+            const actionBtn = document.getElementById('modal-action-btn');
+
+            document.getElementById('score-p1').innerText = `${p1}/3.0`;
+            document.getElementById('score-p2').innerText = `${Math.round(p2*100)/100}/4.0`;
+            document.getElementById('score-p3').innerText = `${p3}/3.0`;
+            scoreDisplay.innerText = total;
+
+            let passed = total >= 5.0;
+            if (passed) {
+                iconDiv.innerHTML = `<div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-green-100"><svg class="h-8 w-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg></div>`;
+                title.innerText = "Chúc mừng!";
+                title.className = "text-2xl font-bold mb-1 text-green-600";
+                scoreDisplay.className = "text-5xl font-black mb-1 tracking-tight text-green-600";
+                actionBtn.innerText = "Luyện tập thêm";
+                actionBtn.className = "w-full py-3 rounded-xl font-bold text-white shadow-md transition-colors bg-green-600 hover:bg-green-700";
+            } else {
+                iconDiv.innerHTML = `<div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-red-100"><svg class="h-8 w-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></div>`;
+                title.innerText = "Chưa đạt yêu cầu";
+                title.className = "text-2xl font-bold mb-1 text-red-600";
+                scoreDisplay.className = "text-5xl font-black mb-1 tracking-tight text-red-600";
+                actionBtn.innerText = "Làm lại bài khác";
+                actionBtn.className = "w-full py-3 rounded-xl font-bold text-white shadow-md transition-colors bg-red-600 hover:bg-red-700";
+            }
+
+            modal.classList.remove('hidden');
+            actionBtn.onclick = () => {
+                modal.classList.add('hidden');
+                initQuiz();
+            };
+        }
+
+        // 6. HINTS SYSTEM Logic
+        function openHintsModal() {
+            const container = document.getElementById('hints-content');
+            container.innerHTML = '';
+            
+            // Build Hints HTML
+            let html = '';
+            
+            // MC Hints
+            html += `<h3 class="font-bold text-lg text-indigo-700 border-b border-indigo-200 pb-2 mb-4">Phần I: Trắc nghiệm</h3>`;
+            currentQuiz.mc.forEach((q, idx) => {
+                html += `<div class="mb-6"><p class="font-semibold text-slate-800 math-content">Câu ${idx+1}: ${q.text}</p>
+                <div class="hint-box"><span class="font-bold">💡 Gợi ý:</span> ${q.hint}</div></div>`;
+            });
+
+            // TF Hints
+            html += `<h3 class="font-bold text-lg text-indigo-700 border-b border-indigo-200 pb-2 mb-4 mt-8">Phần II: Đúng / Sai</h3>`;
+            currentQuiz.tf.forEach((q, idx) => {
+                html += `<div class="mb-6"><p class="font-semibold text-slate-800 math-content">Câu ${idx+1}: ${q.text}</p>
+                <div class="hint-box"><span class="font-bold">💡 Gợi ý:</span><br>${q.hint}</div></div>`;
+            });
+
+            // SA Hints
+            html += `<h3 class="font-bold text-lg text-indigo-700 border-b border-indigo-200 pb-2 mb-4 mt-8">Phần III: Trả lời ngắn</h3>`;
+            currentQuiz.sa.forEach((q, idx) => {
+                html += `<div class="mb-6"><p class="font-semibold text-slate-800 math-content">Câu ${idx+1}: ${q.text}</p>
+                <div class="hint-box"><span class="font-bold">💡 Gợi ý:</span> ${q.hint}</div></div>`;
+            });
+
+            container.innerHTML = html;
+            document.getElementById('hints-modal').classList.remove('hidden');
+            if (window.MathJax) window.MathJax.typesetPromise();
+        }
+
+        function closeHintsModal() {
+            document.getElementById('hints-modal').classList.add('hidden');
+        }
+
+    </script>
+</body>
+</html>
